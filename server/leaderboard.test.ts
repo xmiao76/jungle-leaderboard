@@ -87,6 +87,12 @@ describe('GET /api/leaderboard', () => {
     expect((await entries()).map((e) => e['sha256'])).toEqual([sha('a')]);
   });
 
+  it('leaves out the reference program, the opponent every upload test plays', async () => {
+    await standing(sha('a'), { rating: 1010, ratedMatches: 2 });
+    await standing(sha('f'), { rating: 1039, ratedMatches: 9 }, { is_reference: 1 });
+    expect((await entries()).map((e) => e['sha256'])).toEqual([sha('a')]);
+  });
+
   it('answers 503 without internal details when the database fails, and logs the cause', async () => {
     const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const broken = { ...local.env, DB: { prepare: () => { throw new Error('D1_ERROR: secret internals'); } } } as unknown as Env;

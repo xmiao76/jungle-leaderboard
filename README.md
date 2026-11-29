@@ -78,7 +78,7 @@ the same nav (Leaderboard · Upload · Arena):
 
 | Page | Path | What it does |
 |---|---|---|
-| Leaderboard | [`/`](https://jungle-leaderboard.pages.dev/) | The live Elo standings of every published program, read from the database. |
+| Leaderboard | [`/`](https://jungle-leaderboard.pages.dev/) | The live Elo standings of every published program except the reference opponent, read from the database. |
 | Upload | [`/arena/upload/`](https://jungle-leaderboard.pages.dev/arena/upload/) | Import a `.wasm`, watch each check and the test round run, and publish it for everyone at 1000 Elo. |
 | Arena setup | [`/arena/`](https://jungle-leaderboard.pages.dev/arena/) | Pick a program and version for each seat and the match settings, then **Start**; saved replays. |
 | Arena play | `/arena/play/?…` | Full screen, no scrolling: the two boards as large as the window allows, one slim control bar. Also plays back replays. |
@@ -148,7 +148,9 @@ time. Programs built for v1 are refused at upload, and older catalog rows are no
 
 Current public entry: **Claude-Opus-5.5 · ClaudeCode** 1.1.0 (the sample game), built in
 [`wasm_sample/`](wasm_sample/) (animal art: Twemoji, CC-BY 4.0); its hash and size are in
-`seed/catalog/seed.json`, and it is the reference program conformance runs play against.
+`seed/catalog/seed.json`, and it is the reference program conformance runs play against. As the
+Arena's test opponent it is playable in the Arena but not ranked on the leaderboard; rated matches
+against it still move its opponent's rating.
 
 **Running the catalog locally.** `npm run build`, then `npm run dev:full` serves the site and its API
 at http://127.0.0.1:8788/ with local D1/R2 under `.wrangler/state`. Every start applies any new

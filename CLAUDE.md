@@ -52,6 +52,10 @@ D1 `entrants` → `GET /api/leaderboard` (`server/leaderboard.ts`) → `parseLea
   place…"; the script writes it into both the table caption and "Reading the table". Never type an
   ordinal like "fifth" into a component — the page contradicted its own table twice before this
   existed. The README is hand-written and does need updating by hand.
+- **The reference program is never ranked.** `server/leaderboard.ts` filters `is_reference = 0`:
+  it is the Arena's test opponent (every upload round plays it), not a competitor. Do not hide it
+  with `status = 'hidden'` instead — that drops it from the catalog manifest and breaks every upload
+  round. It keeps a rating, and its rated matches still move its opponents' ratings.
 - **The program count in the masthead is derived too.** The script fills `data-lb-count` in
   `SiteHeader.astro` from the standings length; never type a count into the template.
 - Logic lives in `src/lib/` and is unit-tested; `.astro` markup and its bundled script have no unit

@@ -44,11 +44,14 @@ interface StandingRow {
   readonly created_at: string;
 }
 
-// Only entrants built for the referee's current rules, as on the catalog read path.
+// Only entrants built for the referee's current rules, as on the catalog read path. The reference
+// program is left out: it is the Arena's test opponent (every upload round plays it), not a
+// competitor. It stays in the catalog and playable, and its rated matches still move its
+// opponents' ratings; it just has no row here.
 const LIST_STANDINGS = [
   'SELECT sha256, title, game_version, model, code_agent, model_platform, github_url,',
   '  rating, rated_matches, game_wins, game_losses, game_draws, created_at',
-  "FROM entrants WHERE status = 'listed' AND rules_id = ? AND rules_digest = ?",
+  "FROM entrants WHERE status = 'listed' AND is_reference = 0 AND rules_id = ? AND rules_digest = ?",
   'ORDER BY rating DESC, rated_matches DESC, created_at ASC, sha256 ASC',
 ].join('\n');
 
