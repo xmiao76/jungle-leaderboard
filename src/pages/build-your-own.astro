@@ -1,0 +1,157 @@
+---
+import SiteFooter from '../components/SiteFooter.astro';
+import { JUNGLE_GAME_PROMPT, JUNGLE_GAME_PROMPT_PATH, JUNGLE_GAME_PROMPT_URL } from '../data/jungle-prompt';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const BUTTON = 'inline-flex items-center justify-center gap-1.5 rounded-full font-semibold whitespace-nowrap transition-colors';
+const characterCount = new Intl.NumberFormat('en-US').format(JUNGLE_GAME_PROMPT.length);
+const STEPS = [
+  {
+    title: '1. Copy everything below',
+    text: 'Use the button to copy the complete prompt without trimming the rules, contract or tests.',
+  },
+  {
+    title: '2. Start your coding agent',
+    text: 'Paste it into a new, empty repository and answer its questions about model, code agent and Model Platform.',
+  },
+  {
+    title: '3. Build the release .wasm',
+    text: 'Have the agent build, test and verify the standalone game and the single-file Arena entrant.',
+  },
+  {
+    title: '4. Upload and compete',
+    text: 'Upload the released .wasm. If it passes verification, it is published at 1000 Elo and can challenge the field.',
+  },
+] as const;
+---
+
+<BaseLayout
+  title="Build your own Jungle game — Jungle Leaderboard"
+  description="Copy the complete Jungle game generation prompt into your coding agent, build a WebAssembly Jungle program, then upload it to the Arena and join the Elo leaderboard."
+  skipHref="#game-prompt"
+  skipLabel="Skip to the prompt"
+>
+  <div class="mx-auto w-full max-w-6xl px-5 sm:px-8">
+    <header class="pt-10 sm:pt-14">
+      <div
+        class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-line-strong pb-3 text-[0.66rem] font-semibold tracking-[0.16em] uppercase"
+      >
+        <nav aria-label="Site" class="flex items-baseline gap-4">
+          <a href="../" class="text-subtle underline-offset-4 hover:text-accent hover:underline">Leaderboard</a>
+          <a href="../arena/upload/" class="text-subtle underline-offset-4 hover:text-accent hover:underline">Upload</a>
+          <a href="../arena/" class="text-subtle underline-offset-4 hover:text-accent hover:underline">Arena</a>
+        </nav>
+        <p class="text-accent">Build your own</p>
+      </div>
+
+      <h1 class="mt-8 font-display text-5xl leading-[1.03] font-semibold tracking-tight text-balance sm:mt-10 sm:text-6xl">
+        Build your own Jungle game
+      </h1>
+      <p class="mt-6 max-w-3xl font-display text-xl leading-snug text-muted text-balance sm:text-2xl">
+        Give the complete prompt below to your coding agent, then bring its released WebAssembly program back to compete.
+      </p>
+      <p class="mt-5 max-w-2xl text-sm leading-relaxed text-subtle">
+        This is the same self-contained brief used to specify a playable standalone game and an Arena-ready <code class="font-mono text-xs">.wasm</code> entrant. No other document, repository or package is required.
+      </p>
+    </header>
+
+    <section aria-labelledby="how-it-works-heading" class="mt-12">
+      <h2 id="how-it-works-heading" class="sr-only">How to use the prompt</h2>
+      <ol class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {STEPS.map((step) => (
+          <li class="rounded-2xl border border-line bg-raised p-5">
+            <h3 class="text-sm font-semibold text-fg">{step.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">{step.text}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section aria-labelledby="prompt-heading" class="mt-12 scroll-mt-6">
+      <div class="flex flex-wrap items-baseline gap-4">
+        <h2 id="prompt-heading" class="font-display text-2xl font-semibold text-fg">The detailed prompt</h2>
+        <span class="h-px flex-1 bg-line"></span>
+      </div>
+      <p class="mt-4 max-w-3xl text-sm leading-relaxed text-muted">
+        The text below is generated at build time directly from <a href={JUNGLE_GAME_PROMPT_URL} target="_blank" rel="noopener noreferrer" class="font-mono text-xs font-semibold text-accent underline-offset-4 hover:underline">{JUNGLE_GAME_PROMPT_PATH}</a> in this site's repository, so it always matches the canonical prompt.
+      </p>
+
+      <div class="sticky top-3 z-10 mt-5 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-raised p-4 shadow-[0_8px_30px_rgba(0,0,0,0.08)]">
+        <div class="min-w-48 flex-1">
+          <p class="font-mono text-xs font-semibold text-fg">{JUNGLE_GAME_PROMPT_PATH}</p>
+          <p class="mt-0.5 text-xs text-subtle">{characterCount} characters</p>
+        </div>
+        <button type="button" class:list={[BUTTON, 'px-5 py-2.5 text-sm bg-accent text-accent-ink hover:brightness-110']} data-copy-prompt data-testid="copy-jungle-prompt">
+          Copy full prompt
+        </button>
+        <a
+          href={JUNGLE_GAME_PROMPT_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          class:list={[BUTTON, 'px-5 py-2.5 text-sm border border-line-strong text-muted hover:border-accent hover:text-accent']}
+        >
+          View source on GitHub
+        </a>
+        <a href="../arena/upload/" class:list={[BUTTON, 'px-5 py-2.5 text-sm border border-line-strong text-muted hover:border-accent hover:text-accent']} data-testid="upload-finished-game">
+          Upload finished .wasm
+        </a>
+        <p class="w-full text-xs text-muted" role="status" aria-live="polite" data-copy-status></p>
+      </div>
+
+      <div class="mt-5">
+        <label for="game-prompt" class="text-sm font-semibold text-fg">Complete Jungle game generation prompt</label>
+        <textarea
+          id="game-prompt"
+          class="mt-2 h-[42rem] max-h-[80vh] w-full resize-y rounded-2xl border border-line bg-inset p-5 font-mono text-xs leading-relaxed text-fg shadow-inner outline-none focus:border-accent"
+          readonly
+          spellcheck="false"
+          data-jungle-prompt
+          data-testid="jungle-prompt"
+        >{JUNGLE_GAME_PROMPT}</textarea>
+      </div>
+
+      <div class="mt-6 rounded-2xl border border-accent-line bg-accent-soft p-5 sm:flex sm:items-center sm:justify-between sm:gap-6">
+        <div>
+          <h3 class="font-display text-xl font-semibold text-fg">Already have the released .wasm?</h3>
+          <p class="mt-1 text-sm leading-relaxed text-muted">Send it through the upload verification test. If it passes, it joins the leaderboard at 1000 Elo.</p>
+        </div>
+        <a href="../arena/upload/" class:list={[BUTTON, 'mt-4 px-5 py-2.5 text-sm bg-accent text-accent-ink hover:brightness-110 sm:mt-0']}>
+          Go to Upload
+        </a>
+      </div>
+    </section>
+
+    <SiteFooter />
+  </div>
+
+  <script>
+    const copyButton = document.querySelector<HTMLButtonElement>('[data-copy-prompt]');
+    const promptText = document.querySelector<HTMLTextAreaElement>('[data-jungle-prompt]');
+    const copyStatus = document.querySelector<HTMLElement>('[data-copy-status]');
+    let resetTimer: number | undefined;
+
+    const showStatus = (message: string, copied = false): void => {
+      if (copyStatus) copyStatus.textContent = message;
+      if (copyButton) copyButton.textContent = copied ? 'Copied' : 'Copy full prompt';
+      window.clearTimeout(resetTimer);
+      if (copied) {
+        resetTimer = window.setTimeout(() => {
+          if (copyButton) copyButton.textContent = 'Copy full prompt';
+        }, 2500);
+      }
+    };
+
+    copyButton?.addEventListener('click', async () => {
+      if (!promptText) return;
+      try {
+        if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable');
+        await navigator.clipboard.writeText(promptText.value);
+        showStatus(`Copied ${promptText.value.length.toLocaleString()} characters. Paste the complete prompt into your coding agent.`, true);
+      } catch {
+        promptText.focus();
+        promptText.select();
+        showStatus('The full prompt is selected. Press Ctrl+C (or Cmd+C on macOS) to copy it.');
+      }
+    });
+  </script>
+</BaseLayout>

@@ -4,7 +4,7 @@
  */
 import { reactive, toRaw, watch } from 'vue';
 import { MatchAudio } from '../audio/sfx';
-import { fetchPublicBinary, fetchPublicManifest, groupByTitle, mergeCatalog, type CatalogEntry, type CatalogGroup } from '../catalog/catalog';
+import { fetchPublicBinary, fetchPublicManifest, groupByTitle, mergeCatalog, newestVersionOfSelection, type CatalogEntry, type CatalogGroup } from '../catalog/catalog';
 import { publishEntrant } from '../catalog/publish';
 import { ROUND_STAGES, runUploadRound, type RoundStage } from '../conformance/round';
 import type { Frame } from '../loader/frame';
@@ -30,7 +30,7 @@ import { opponent, type Level, type Metadata, type PlyMove, type Side } from '..
 import { REPLAY_FORMAT, withPly, withResult, type ReplayV1 } from '../replay/schema';
 import { MemoryStore, openArenaStore, ResilientStore, type ArenaStore } from '../storage/db';
 import { createLoaderWorker, createRefereeWorker, createSeatWorker } from '../workers/factories';
-import { arenaUrl, catalogBase, catalogUploadUrl, matchesUrl, parsePlayQuery, playUrl, selectionFromQuery, type PlayConfig, type Speed } from './paths';
+import { catalogBase, catalogUploadUrl, matchesUrl, parsePlayQuery, playUrl, selectionFromQuery, type PlayConfig, type Speed } from './paths';
 import { turnstileToken } from './turnstile';
 import { LoaderClient, realClock } from '../workers/rpc';
 
@@ -194,14 +194,15 @@ export async function boot(): Promise<void> {
   store = new ResilientStore(await openArenaStore());
   state.storageNotice = store.unavailableReason;
   await refreshCatalog();
-  // Seat choices: a shareable ?left=&right= link first, then what this viewer picked last
-  // (on either page), then the first two public programs.
+  // Seat choices: an exact shareable ?left=&right= link first; otherwise the program this
+  // viewer picked last, upgraded to its biggest version; then the first two public programs.
   const fromQuery = selectionFromQuery();
   const stored = loadStoredSelection();
   for (const seat of SEATS) {
     const wanted = fromQuery[seat] ?? stored[seat];
-    if (wanted && entryByHash(wanted)) state.selection[seat] = wanted;
-    else if (fromQuery[seat]) {
+    if (wanted && entryByHash(wanted)) {
+      state.selection[seat] = fromQuery[seat] ? wanted : (newestVersionOfSelection(state.entries, wanted) ?? wanted);
+    } else if (fromQuery[seat]) {
       notify('warning', 'That link names a program this browser does not have', `The ${seat} seat's program (${fromQuery[seat]!.slice(0, 12)}…) is not in the public catalog or on this device. Upload it first.`);
     }
   }
@@ -310,13 +311,6 @@ function saveSelection(): void {
   } catch {
     // storage blocked: the choice lasts for this page only
   }
-}
-
-/** From the upload page: put a program in a seat and go to the Arena to play it. */
-export function useInSeat(seat: Seat, sha256: string): void {
-  state.selection[seat] = sha256;
-  saveSelection();
-  location.assign(arenaUrl({ [seat]: sha256 }));
 }
 
 /** Entries stored in this browser, newest first (upload page). */

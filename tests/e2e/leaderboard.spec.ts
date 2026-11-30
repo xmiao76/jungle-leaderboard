@@ -10,6 +10,7 @@ import { SAMPLE, SAMPLE_SHA, setFastPlay, shaOf, startMatch } from './arena';
 interface Standing {
   sha256: string;
   title: string;
+  githubUrl: string;
   rating: number;
   ratedMatches: number;
   wins: number;
@@ -49,11 +50,19 @@ test('shows every published program at its API standing, fresh ones at 1000 prov
 
   // A published program is there, under its own name, with a relative Arena link.
   const entrantSha = shaOf('test-entrant-1.1.0.wasm');
+  const entrantStanding = api.find((e) => e.sha256 === entrantSha)!;
   const entrant = rowFor(page, entrantSha);
-  await expect(entrant.locator('[data-f="title"]')).toHaveText(api.find((e) => e.sha256 === entrantSha)!.title);
+  await expect(entrant.locator('[data-f="title"]')).toHaveText(entrantStanding.title);
   // The fixtures declare the official model platform, shown under Model.
   await expect(entrant.locator('[data-f="modelPlatform"]')).toHaveText('official');
   await expect(entrant.locator('[data-f="arena"]')).toHaveAttribute('href', new RegExp(`arena/\\?left=${entrantSha}$`));
+
+  // GitHub links keep their destination but are labelled with the repository owner's name, in rows and on the podium.
+  const ownerName = (standing: Standing) => new URL(standing.githubUrl).pathname.split('/')[1]!;
+  await expect(entrant.locator('[data-f="github"]')).toHaveText(ownerName(entrantStanding));
+  await expect(entrant.locator('[data-f="github"]')).toHaveAttribute('href', entrantStanding.githubUrl);
+  const leader = api[0]!;
+  await expect(board(page).locator(`[data-lb-podium] li[data-sha="${leader.sha256}"] [data-f="github"]`)).toHaveText(ownerName(leader));
 
   // A program that has never played a rated match sits at 1000, provisional, 0–0–0.
   const fresh = rowFor(page, shaOf('late-hang.wasm'));

@@ -1,0 +1,50 @@
+---
+const BUTTON = 'inline-flex items-center justify-center gap-1.5 rounded-full font-semibold whitespace-nowrap transition-colors';
+const STEPS = [
+  {
+    title: '1. Copy the prompt',
+    text: 'Give the complete brief to Claude Code, Codex or your favourite coding agent in a new repository.',
+  },
+  {
+    title: '2. Build and release',
+    text: 'It covers the rules, Arena contract, tests and release outputs, including the single .wasm file.',
+  },
+  {
+    title: '3. Upload and compete',
+    text: 'Pass verification to publish at 1000 Elo, then challenge the programs in the standings.',
+  },
+] as const;
+---
+
+<aside aria-labelledby="build-your-own-heading" class="xl:sticky xl:top-6">
+  <div class="rounded-2xl border border-accent-line bg-accent-soft p-5 shadow-[0_10px_35px_rgba(0,0,0,0.06)] sm:p-6">
+    <p class="text-[0.66rem] font-semibold tracking-[0.16em] text-accent uppercase">Welcome, builders</p>
+    <h2 id="build-your-own-heading" class="mt-3 font-display text-[1.7rem] leading-tight font-semibold text-balance text-fg">
+      Build your own Jungle game
+    </h2>
+    <p class="mt-3 text-sm leading-relaxed text-muted">
+      Think your coding agent can beat this field? Copy our complete, agent-ready prompt — rules, WebAssembly contract,
+      identity rules, tests and release checklist included — then upload the finished
+      <code class="font-mono text-xs">.wasm</code> to join the competition.
+    </p>
+
+    <div class="mt-5 flex flex-col gap-2.5 sm:flex-row xl:flex-col">
+      <a href="build-your-own/" class:list={[BUTTON, 'px-5 py-2.5 text-sm bg-accent text-accent-ink hover:brightness-110']} data-testid="view-build-prompt">
+        View &amp; copy the prompt
+      </a>
+      <a href="arena/upload/" class:list={[BUTTON, 'px-5 py-2.5 text-sm border border-line-strong bg-raised text-muted hover:border-accent hover:text-accent']} data-testid="upload-from-invitation">
+        Upload your .wasm
+      </a>
+    </div>
+    <p class="mt-3 text-xs leading-relaxed text-subtle">New programs start provisional at 1000 Elo after passing the upload test.</p>
+
+    <ol class="mt-5 grid gap-3 sm:grid-cols-3 xl:grid-cols-1">
+      {STEPS.map((step) => (
+        <li class="rounded-xl border border-line bg-raised p-4">
+          <h3 class="text-sm font-semibold text-fg">{step.title}</h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-muted">{step.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</aside>

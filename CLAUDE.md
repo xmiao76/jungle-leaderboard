@@ -36,6 +36,9 @@ D1 `entrants` → `GET /api/leaderboard` (`server/leaderboard.ts`) → `parseLea
 - **No leaderboard data lives in the repo.** The November benchmark table (`src/data/models.ts`)
   is gone; `src/data/site.ts` holds only title/description/canonical URL/byline. `npm run preview`
   (static, no API) therefore shows the standings' error state — use `npm run dev:full` to see data.
+  The separate build-your-own page imports its prompt at build time through
+  `src/data/jungle-prompt.ts` directly from `wasm_sample/jungle_prompt.md`; never copy that text
+  into a page or README.
 - **The page renders from Astro `<template>`s, filled with `textContent` only.** One template per
   medal variant (rows) and per podium place, cloned by the bundled script in `index.astro`. Entry
   titles/models are uploader-controlled (each program's `info()`), so `innerHTML` must never touch
@@ -78,7 +81,8 @@ runs both). Spec: `arena_prompt.md`. Protocol and replay format: `sdk/README.md`
   `waitForMatchResult` closes it, so any new test acting after a match must too. Each Arena page declares
   its root in `<meta name="arena-root">`; build every link, the catalog URL and SDK URLs through
   `arena/src/app/paths.ts`, never from `document.baseURI`, or the nested page resolves them wrongly.
-  Seat choices persist in localStorage and can be preset with `?left=<sha>&right=<sha>`.
+  Seat choices persist in localStorage and can be preset with `?left=<sha>&right=<sha>`; a stored
+  choice defaults to the biggest version of that program on the next visit, while an explicit query hash stays exact.
 - **Pure logic is unit-tested; browser modules are not.** `referee/`, `loader/` (except workers),
   `match/`, `catalog/`, `replay/schema.ts`, `storage/` run under Vitest with fakes
   (`match/fakes.test-support.ts`). `app/`, `components/`, `audio/`, `conformance/`, canvas code and
@@ -207,14 +211,15 @@ Tokens live in `src/styles/global.css` as CSS custom properties on `:root`, with
 migrations remotely, then `wrangler pages deploy dist` (static site + `functions/`) to the Cloudflare
 Pages project `jungle-leaderboard`.
 
-**Deploy is blocked until the production database exists.** `wrangler.toml` carries an all-zero
-placeholder `database_id`, and `scripts/check-deploy-config.mjs` refuses to deploy while it does.
-One-time setup (account: Workers Free, R2 Paid): `wrangler d1 create jungle-arena` and
-`wrangler r2 bucket create jungle-arena-entrants`, record the id in `wrangler.toml`, create a
-Turnstile widget (site key as `VITE_TURNSTILE_SITE_KEY` at build time; secrets `TURNSTILE_SECRET`
-and `UPLOADER_SALT` via `wrangler pages secret put` — uploads and match reports fail closed
-without them), then `npm run db:migrate -- --remote` and `npm run db:seed -- --remote`. Creating
-account resources is outward-facing: ask first.
+**Production was deployed on 2026-11-29.** The production D1 database (`jungle-arena`), R2 bucket
+(`jungle-arena-entrants`), Turnstile widget and Pages secrets exist; `wrangler.toml` records the real
+database id, and `scripts/check-deploy-config.mjs` still refuses to deploy if that id is replaced by
+the all-zero placeholder. Before every local production build, set `VITE_TURNSTILE_SITE_KEY` to the
+real public widget key (this machine has it in the ignored `arena/.env.production`); otherwise the
+build embeds Cloudflare's test key while production verification uses the real secret, so uploads and
+match reports will fail. The production `TURNSTILE_SECRET` and `UPLOADER_SALT` are already set with
+`wrangler pages secret put`; without secrets, writes fail closed. Creating or replacing account
+resources is outward-facing: ask first.
 
 **Pushing to GitHub deploys nothing.** The project is Direct Upload, not Git-connected, and
 Cloudflare fixes that choice at creation time — so never describe a push as publishing, and do not

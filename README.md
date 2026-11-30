@@ -79,6 +79,7 @@ the same nav (Leaderboard · Upload · Arena):
 | Page | Path | What it does |
 |---|---|---|
 | Leaderboard | [`/`](https://jungle-leaderboard.pages.dev/) | The live Elo standings of every published program except the reference opponent, read from the database. |
+| Build your own | [`/build-your-own/`](https://jungle-leaderboard.pages.dev/build-your-own/) | The complete coding-agent prompt from `wasm_sample/jungle_prompt.md`, ready to copy; build a game, then upload its `.wasm`. |
 | Upload | [`/arena/upload/`](https://jungle-leaderboard.pages.dev/arena/upload/) | Import a `.wasm`, watch each check and the test round run, and publish it for everyone at 1000 Elo. |
 | Arena setup | [`/arena/`](https://jungle-leaderboard.pages.dev/arena/) | Pick a program and version for each seat and the match settings, then **Start**; saved replays. |
 | Arena play | `/arena/play/?…` | Full screen, no scrolling: the two boards as large as the window allows, one slim control bar. Also plays back replays. |
@@ -90,8 +91,8 @@ The Arena was built by **Claude-Opus-5.5** with **ClaudeCode** from the brief in
 1. On **Upload**, choose **Import .wasm**. Each stage is shown as it runs - admission, the behaviour
    checks, then the two test games against the reference program with a live ply count, then
    publishing - followed by the program's model, code agent, version, runtime and rules
-   compatibility, and two frames it drew. **Play in left/right seat** opens the Arena with it
-   selected (seat choices are remembered across pages).
+   compatibility, and two frames it drew. A successful result also provides an **Open Arena** link;
+   it opens the Arena tab without choosing a seat.
    On the **Arena** setup page, pick a program and an exact version (each build is identified by its
    SHA-256) for each seat. A link of the form `/arena/?left=<sha256>&right=<sha256>` preselects both.
 2. Choose which column plays Red, who moves first, difficulty, seed, the shared node budget, the think

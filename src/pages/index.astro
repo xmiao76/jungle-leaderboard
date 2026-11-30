@@ -1,4 +1,5 @@
 ---
+import BuildInvitation from '../components/BuildInvitation.astro';
 import ContentSection from '../components/ContentSection.astro';
 import GameRules from '../components/GameRules.astro';
 import SiteFooter from '../components/SiteFooter.astro';
@@ -11,8 +12,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 // with the answer from GET api/leaderboard. Entry text is uploader-controlled (it comes from
 // each program's own info()), so the script fills nodes with textContent only — never innerHTML.
 const HEADINGS = ['Rank', 'Program', 'Model', 'Code agent', 'Rating', 'Matches', 'Games W–L–D', 'GitHub', 'Play in the Arena'] as const;
-const HEAD_CELL = 'px-4 py-3.5 font-semibold';
-const CELL = 'md:border-b md:border-line md:px-4 md:py-4 md:align-middle';
+const HEAD_CELL = 'px-3 py-3.5 font-semibold';
+const CELL = 'md:border-b md:border-line md:px-3 md:py-4 md:align-middle';
 
 const ROW_VARIANTS = [
   { key: 'gold', badge: 'border-gold-line bg-gold-soft text-gold', rule: 'var(--c-gold)' },
@@ -28,13 +29,15 @@ const PODIUM_VARIANTS = [
 ] as const;
 
 const BUTTON = 'inline-flex items-center gap-1.5 rounded-full font-semibold whitespace-nowrap transition-colors';
+const GITHUB_BUTTON = 'inline-flex max-w-full items-center gap-1.5 rounded-full font-semibold transition-colors';
 ---
 
 <BaseLayout title={SITE.title} description={SITE.description}>
-  <div class="mx-auto w-full max-w-6xl px-5 sm:px-8">
+  <div class="mx-auto w-full max-w-[90rem] px-5 sm:px-8">
     <SiteHeader />
 
-    <section id="leaderboard" data-lb data-state="loading" aria-labelledby="leaderboard-heading" class="mt-12 scroll-mt-8 sm:mt-16">
+    <div class="mt-12 grid items-start gap-8 sm:mt-16 xl:grid-cols-[minmax(0,1fr)_21rem]">
+    <section id="leaderboard" data-lb data-state="loading" aria-labelledby="leaderboard-heading" class="min-w-0 scroll-mt-8">
       <div class="flex items-baseline gap-4">
         <h2 id="leaderboard-heading" class="font-display text-2xl font-semibold text-fg">Standings</h2>
         <span class="h-px flex-1 bg-line"></span>
@@ -102,9 +105,9 @@ const BUTTON = 'inline-flex items-center gap-1.5 rounded-full font-semibold whit
                 <svg viewBox="0 0 24 24" class="h-4 w-4" aria-hidden="true"><path d="M8 5.5 19 12 8 18.5V5.5Z" fill="currentColor"></path></svg>
                 Play in the Arena
               </a>
-              <a data-f="github" target="_blank" rel="noopener noreferrer" class:list={[BUTTON, 'px-4 py-2 text-sm border border-line-strong text-muted hover:border-accent hover:text-accent']}>
-                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6-5 6 5 6M15 6l5 6-5 6"></path></svg>
-                Source
+              <a data-f="github" target="_blank" rel="noopener noreferrer" class:list={[GITHUB_BUTTON, 'px-4 py-2 text-sm border border-line-strong text-muted hover:border-accent hover:text-accent']}>
+                <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6-5 6 5 6M15 6l5 6-5 6"></path></svg>
+                <span data-f="github-owner" class="min-w-0 break-all"></span>
               </a>
             </div>
           </li>
@@ -136,7 +139,7 @@ const BUTTON = 'inline-flex items-center gap-1.5 rounded-full font-semibold whit
             <td data-label="Matches" class={CELL}><span class="text-sm text-muted" data-f="matches"></span></td>
             <td data-label="Games W–L–D" class={CELL}><span class="font-mono text-sm text-muted" data-f="record"></span></td>
             <td data-label="GitHub" class={CELL}>
-              <a data-f="github" target="_blank" rel="noopener noreferrer" class:list={[BUTTON, 'px-3 py-1.5 text-xs border border-line-strong text-muted hover:border-accent hover:text-accent']}>Source</a>
+              <a data-f="github" target="_blank" rel="noopener noreferrer" class:list={[GITHUB_BUTTON, 'px-3 py-1.5 text-xs border border-line-strong text-muted hover:border-accent hover:text-accent']}><span data-f="github-owner" class="whitespace-nowrap"></span></a>
               <span data-f="github-none" hidden class="text-sm text-subtle">—</span>
             </td>
             <td data-label="Play in the Arena" data-span class={CELL}>
@@ -146,6 +149,9 @@ const BUTTON = 'inline-flex items-center gap-1.5 rounded-full font-semibold whit
         </template>
       ))}
     </section>
+
+    <BuildInvitation />
+    </div>
 
     <ContentSection id="how-ratings-work" title="How ratings work">
       <p>
@@ -198,8 +204,8 @@ const BUTTON = 'inline-flex items-center gap-1.5 rounded-full font-semibold whit
       <p>
         Every <span class="font-semibold text-fg">Play in the Arena</span> link opens the Arena
         with that program in the left seat; pick an opponent and, at the standard settings, the
-        match you play is rated and moves both programs here. Each
-        <span class="font-semibold text-fg">Source</span> link opens the program's GitHub repository in a new tab.
+        match you play is rated and moves both programs here. Each link under
+        <span class="font-semibold text-fg">GitHub</span> is labelled with the repository owner's name and opens that repository in a new tab.
       </p>
     </ContentSection>
 
@@ -211,6 +217,7 @@ const BUTTON = 'inline-flex items-center gap-1.5 rounded-full font-semibold whit
       arenaHref,
       buildEloRanking,
       githubHref,
+      githubOwnerName,
       matchesText,
       modelLine,
       parseLeaderboard,
@@ -245,8 +252,10 @@ const BUTTON = 'inline-flex items-center gap-1.5 rounded-full font-semibold whit
         arena.setAttribute('aria-label', `Play ${program.title} in the Arena`);
         const github = one<HTMLAnchorElement>(scope, '[data-f="github"]');
         const href = githubHref(program.githubUrl);
-        if (href) {
+        const ownerName = githubOwnerName(program.githubUrl);
+        if (href && ownerName) {
           github.href = href;
+          one(scope, '[data-f="github-owner"]').textContent = ownerName;
           github.setAttribute('aria-label', `View the source code for ${program.title} on GitHub (opens in a new tab)`);
         } else {
           github.hidden = true;

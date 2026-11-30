@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { onMounted } from 'vue';
 import { boot, notify, state } from './app/arena';
-import { arenaUrl } from './app/paths';
 import AboutCatalogs from './components/AboutCatalogs.vue';
 import ArenaFooter from './components/ArenaFooter.vue';
 import ArenaHeader from './components/ArenaHeader.vue';
 import CatalogList from './components/CatalogList.vue';
 import ImportPanel from './components/ImportPanel.vue';
 import NoticeStack from './components/NoticeStack.vue';
-import { BTN, SECTION_TITLE } from './ui/classes';
+import { SECTION_TITLE } from './ui/classes';
 
 onMounted(async () => {
   try {
@@ -31,9 +30,8 @@ onMounted(async () => {
     <NoticeStack />
 
     <section id="upload" class="mt-12 scroll-mt-6" aria-labelledby="upload-title">
-      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-line-strong pb-3">
+      <div class="border-b border-line-strong pb-3">
         <h2 id="upload-title" :class="SECTION_TITLE">Import a .wasm</h2>
-        <a :href="arenaUrl()" :class="BTN.secondary" data-testid="go-arena">Go to the Arena</a>
       </div>
       <div class="mt-6">
         <ImportPanel />

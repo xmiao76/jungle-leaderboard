@@ -26,7 +26,7 @@ the user asks, and never deploy without their explicit go-ahead.
 - **Which matches count:** only the standard settings (`hard`, 20,000 nodes, 5 s per move), between two different published programs. Only rated matches are recorded.
 - **Trust:** results are reported by the browser and checked on the server. On Workers Free the server can't run the programs.
 
-**Account:** Workers Free (10 ms CPU per Function request), R2 Paid. The production D1 database and R2 bucket don't exist yet, and `npm run deploy` refuses to run until they do.
+**Account:** Workers Free (10 ms CPU per Function request), R2 Paid. Production D1/R2 were created and the site deployed on 2026-11-29.
 
 ## Status by phase
 
@@ -38,7 +38,7 @@ the user asks, and never deploy without their explicit go-ahead.
 | 4. Client reporting, Rated badge, rating change in the dialog | **Done** | Chromium e2e 31/31, including the rated-match test. |
 | 5. Leaderboard API + replacing the page | **Done** | `GET /api/leaderboard`, `src/lib/elo-ranking.ts`, live page; `tests/e2e/leaderboard.spec.ts` 4/4. |
 | 6. Maintainer tools (`ratings:recompute`, `matches:audit`) | **Done** | Verified on local e2e state: recompute reproduces stored ratings; audit re-runs OK; void + recompute resets to 1000. |
-| 7. Deploy (production D1/R2, Turnstile widget, secrets) | Not started | Needs the user's go-ahead. |
+| 7. Deploy (production D1/R2, Turnstile widget, secrets) | **Done 2026-11-29** | Deployment `e299f8af`; live APIs/browser checks pass; sampled Function CPU 3–8 ms. |
 | Docs (README, CLAUDE.md, catalog plan status) | **Done** | README, CLAUDE.md, both plans, `arena_prompt.md`, `wasm_sample/jungle_prompt.md`. |
 
 ### Phase 1: verifier and Elo core (done)
@@ -115,7 +115,9 @@ the user asks, and never deploy without their explicit go-ahead.
    voids, then recomputes). Both verified against local e2e state.
 4. ~~**Docs**~~ — done: README, CLAUDE.md, `PLAN-shared-catalog.md` Phase 3 marked done,
    `wasm_sample/jungle_prompt.md` and `arena_prompt.md` updated.
-5. **Commit** when the user asks; the user's global git settings disable attribution. **Deploy** (Phase 7) only with the user's approval: create D1/R2, a Turnstile widget (site key as `VITE_TURNSTILE_SITE_KEY` at build time), secrets via `wrangler pages secret put`, migrate, seed, deploy, then check CPU in the Workers logs.
+5. **Commit** when the user asks; the user's global git settings disable attribution. ~~**Deploy**~~ — done
+   2026-11-29 with the user's go-ahead: production D1/R2, Turnstile widget/secrets, remote
+   migrations/seed, Pages deployment `e299f8af`, live API/browser verification, and Workers CPU log check.
 
 ## Addendum (2026-11-22, later): Model Platform metadata
 

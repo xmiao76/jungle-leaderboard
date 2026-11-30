@@ -1,7 +1,7 @@
 // The site has three separate pages: leaderboard (/), game upload (/arena/upload/) and
 // the Arena (/arena/). Each has its own path and title, and the shared nav links them.
 import { expect, test } from './fixtures';
-import { fixture, importWasm, openArena, openUpload, playInSeat, SAMPLE, TEST_ENTRANT } from './arena';
+import { fixture, importWasm, openArena, openArenaWithSeat, openUpload, SAMPLE, shaOf, TEST_ENTRANT } from './arena';
 
 test('leaderboard, upload and arena are separate pages linked by the site nav', async ({ page }) => {
   await page.goto('./');
@@ -50,16 +50,22 @@ test('uploading a program that is already published reuses its entry', async ({ 
   await expect(page.getByTestId('import-admitted')).toContainText('Already published');
   await expect(page.getByTestId('import-admitted')).toContainText('Model platform');
   await expect(page.getByTestId('import-admitted')).toContainText('official');
+  await expect(page.getByTestId('use-left')).toHaveCount(0);
+  await expect(page.getByTestId('use-right')).toHaveCount(0);
   await expect(page.locator('[data-stage="publish"]')).toHaveAttribute('data-state', 'done');
   await expect(page.locator('[data-stage="game-2"] [data-testid="plies-game-2"]')).toContainText('plies');
+
+  await page.getByTestId('open-arena').click();
+  await expect(page.locator('[data-page="arena"][data-booted="true"]')).toBeVisible();
+  await expect(page).toHaveURL(/\/arena\/$/);
 });
 
-test('an uploaded game opens in the chosen seat, and seats can be shared as a link', async ({ page }) => {
+test('an uploaded game can be chosen in the Arena, and seats can be shared as a link', async ({ page }) => {
   await importWasm(page, fixture('test-entrant-1.0.0.wasm'));
-  await playInSeat(page, 'right');
+  const sha = shaOf('test-entrant-1.0.0.wasm');
+  await openArenaWithSeat(page, 'right', sha);
   await expect(page).toHaveURL(/\/arena\/\?right=[0-9a-f]{64}$/);
   await expect(page.getByTestId('version-right')).toContainText('v1.0.0');
-  const sha = new URL(page.url()).searchParams.get('right')!;
 
   // A fresh visit with ?left=&right= preselects both seats.
   await page.goto(`arena/?left=${sha}&right=${sha}`);
@@ -68,4 +74,8 @@ test('an uploaded game opens in the chosen seat, and seats can be shared as a li
     await expect(page.getByTestId(`version-${seat}`)).toHaveValue(sha);
   }
   await openArena(page);
+  // Without an explicit link, the stored older build defaults to the biggest version.
+  // Several fixtures share v1.1.0, so assert the chosen version rather than one tied hash.
+  await expect(page.getByTestId('version-left').locator('option:checked')).toContainText('v1.1.0');
+  await expect(page.getByTestId('version-right').locator('option:checked')).toContainText('v1.1.0');
 });
