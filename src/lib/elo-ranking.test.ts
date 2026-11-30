@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { arenaHref, buildEloRanking, githubHref, matchesText, medalForPlace, modelLine, parseLeaderboard, podiumPrograms, programCountText, versionText, type LeaderboardEntry } from './elo-ranking';
+import { arenaHref, buildEloRanking, githubHref, githubOwnerName, matchesText, medalForPlace, modelLine, parseLeaderboard, podiumPrograms, programCountText, versionText, type LeaderboardEntry } from './elo-ranking';
 
 const sha = (c: string): string => c.repeat(64);
 
@@ -137,6 +137,13 @@ describe('links and copy', () => {
     expect(githubHref('https://github.com/example/jungle')).toBe('https://github.com/example/jungle');
     expect(githubHref('https://example.com/jungle')).toBeNull();
     expect(githubHref('javascript:alert(1)')).toBeNull();
+  });
+
+  it('extracts the repository owner name for a GitHub link label', () => {
+    expect(githubOwnerName('https://github.com/xmiao76/grok_jungle_web')).toBe('xmiao76');
+    expect(githubOwnerName('https://github.com/example-owner/jungle_leaderboard/')).toBe('example-owner');
+    expect(githubOwnerName('https://example.com/xmiao76/grok_jungle_web')).toBeNull();
+    expect(githubOwnerName('javascript:alert(1)')).toBeNull();
   });
 
   it('counts rated matches', () => {

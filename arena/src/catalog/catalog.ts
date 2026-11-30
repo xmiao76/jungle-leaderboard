@@ -118,13 +118,14 @@ export async function fetchPublicBinary(entry: { file: string; sha256: string },
   return bytes;
 }
 
-/** Compare dotted versions numerically where possible ("1.10.0" > "1.9.2"). */
+/** Compare dotted versions numerically where possible ("1.10.0" > "1.9.2", with or without a leading "v"). */
 export function compareVersions(a: string, b: string): number {
-  const pa = a.split(/[.+-]/);
-  const pb = b.split(/[.+-]/);
+  const parts = (version: string) => version.trim().replace(/^v(?=\d)/i, '').split(/[.+-]/);
+  const pa = parts(a);
+  const pb = parts(b);
   for (let i = 0; i < Math.max(pa.length, pb.length); i += 1) {
-    const x = pa[i] ?? '';
-    const y = pb[i] ?? '';
+    const x = pa[i] ?? '0';
+    const y = pb[i] ?? '0';
     const nx = Number(x);
     const ny = Number(y);
     const diff = Number.isFinite(nx) && Number.isFinite(ny) && x !== '' && y !== '' ? nx - ny : x.localeCompare(y);
@@ -172,4 +173,18 @@ export function groupByTitle(entries: readonly CatalogEntry[]): CatalogGroup[] {
       title,
       versions: versions.sort((a, b) => compareVersions(b.metadata.gameVersion, a.metadata.gameVersion) || b.addedAt.localeCompare(a.addedAt)),
     }));
+}
+
+/**
+ * The hash to preselect for a previously chosen program: the biggest version number in its
+ * title group. Returns null when there is no selection or that build is no longer catalogued.
+ */
+export function newestVersionOfSelection(entries: readonly CatalogEntry[], sha256: string | null): string | null {
+  if (!sha256) return null;
+  const selected = entries.find((e) => e.sha256 === sha256);
+  if (!selected) return null;
+  const newest = groupByTitle(entries).find((g) => g.title === selected.metadata.title)?.versions[0];
+  if (!newest) return selected.sha256;
+  // Distinct builds can share the biggest version number; keep the exact stored build then.
+  return compareVersions(selected.metadata.gameVersion, newest.metadata.gameVersion) === 0 ? selected.sha256 : newest.sha256;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { METADATA } from '../match/fakes.test-support';
-import { compareVersions, fetchPublicBinary, groupByTitle, HashMismatchError, mergeCatalog, parseManifest, type PublicEntry } from './catalog';
+import { compareVersions, fetchPublicBinary, groupByTitle, HashMismatchError, mergeCatalog, newestVersionOfSelection, parseManifest, type PublicEntry } from './catalog';
 
 const sha = (c: string) => c.repeat(64);
 const entry = (over: Partial<PublicEntry> = {}): PublicEntry => ({
@@ -88,6 +88,27 @@ describe('catalog merging and grouping', () => {
     expect(compareVersions('1.10.0', '1.9.9')).toBeGreaterThan(0);
     expect(compareVersions('1.0.0', '1.0.0')).toBe(0);
     expect(compareVersions('2.0', '10.0')).toBeLessThan(0);
+    expect(compareVersions('v2.0.0', '1.10.0')).toBeGreaterThan(0);
+    expect(compareVersions('1.2', '1.2.0')).toBe(0);
+  });
+
+  it('defaults a stored selection to the biggest version of the same program', () => {
+    const merged = mergeCatalog(
+      [
+        entry({ sha256: sha('1'), metadata: { ...METADATA, title: 'Zeta', gameVersion: '1.9.0' } }),
+        entry({ sha256: sha('2'), metadata: { ...METADATA, title: 'Zeta', gameVersion: '1.10.0' } }),
+        entry({ sha256: sha('3'), metadata: { ...METADATA, title: 'Zeta', gameVersion: 'v2.0.0' } }),
+        entry({ sha256: sha('5'), metadata: { ...METADATA, title: 'Zeta', gameVersion: '2.0.0' } }),
+        entry({ sha256: sha('4'), metadata: { ...METADATA, title: 'Alpha', gameVersion: '9.0.0' } }),
+      ],
+      [],
+    );
+    expect(newestVersionOfSelection(merged, sha('1'))).toBe(sha('3'));
+    expect(newestVersionOfSelection(merged, sha('3'))).toBe(sha('3'));
+    expect(newestVersionOfSelection(merged, sha('5'))).toBe(sha('5'));
+    expect(newestVersionOfSelection(merged, sha('4'))).toBe(sha('4'));
+    expect(newestVersionOfSelection(merged, sha('9'))).toBeNull();
+    expect(newestVersionOfSelection(merged, null)).toBeNull();
   });
 });
 

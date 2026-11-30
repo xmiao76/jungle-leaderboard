@@ -6,13 +6,12 @@ pages_build_output_dir = "dist"
 # Newest date the pinned workerd supports; raise it only together with wrangler.
 compatibility_date = "2026-08-18"
 
-# Entrant information (migrations/). The all-zero id is a local-only placeholder until the
-# production database is created with `wrangler d1 create jungle-arena`;
-# scripts/check-deploy-config.mjs makes `npm run deploy` refuse to run while it is here.
+# Entrant information (migrations/). Production database created with
+# `wrangler d1 create jungle-arena`; local development uses local state.
 [[d1_databases]]
 binding = "DB"
 database_name = "jungle-arena"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "caa5614f-37e8-4067-9cb8-22379822f68e"
 migrations_dir = "migrations"
 
 # Entrant .wasm bytes, one object per entrant, keyed "<sha256>.wasm".

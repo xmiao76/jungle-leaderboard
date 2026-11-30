@@ -28,9 +28,9 @@ export async function importWasm(page: Page, file: string): Promise<string> {
   return (await page.getByTestId('import-title').textContent()) ?? '';
 }
 
-/** After an upload: "Play in … seat" puts it in that seat and opens the Arena page. */
-export async function playInSeat(page: Page, seat: 'left' | 'right'): Promise<void> {
-  await page.getByTestId(`use-${seat}`).click();
+/** Seat choice belongs to the Arena setup page: open it with a program preselected by hash. */
+export async function openArenaWithSeat(page: Page, seat: 'left' | 'right', sha256: string): Promise<void> {
+  await page.goto(`arena/?${seat}=${sha256}`);
   await expect(page.locator('[data-page="arena"][data-booted="true"]')).toBeVisible({ timeout: 30_000 });
 }
 
@@ -99,10 +99,11 @@ export function canvasFingerprint(page: Page, testId: string): Promise<string> {
 export const SAMPLE = 'Claude-Opus-5.5 · ClaudeCode';
 export const TEST_ENTRANT = 'Arena test entrant';
 
-/** Upload the test entrant through the upload page into a seat; ends on the Arena setup page. */
+/** Upload the test entrant, then choose it in a seat on the Arena setup page; ends there. */
 export async function uploadTestEntrant(page: Page, seat: 'left' | 'right', version: '1.1.0' | '1.0.0' = '1.1.0'): Promise<void> {
-  expect(await importWasm(page, fixture(`test-entrant-${version}.wasm`))).toBe(TEST_ENTRANT);
-  await playInSeat(page, seat);
+  const file = `test-entrant-${version}.wasm`;
+  expect(await importWasm(page, fixture(file))).toBe(TEST_ENTRANT);
+  await openArenaWithSeat(page, seat, shaOf(file));
 }
 
 /** A quick, decisive pairing: the test entrant (always index 0) on the left, the real game on the right. */

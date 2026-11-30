@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { nextTick, ref } from 'vue';
-import { importFile, UPLOAD_STAGES, useInSeat, type ImportResult, type UploadStage } from '../app/arena';
+import { importFile, UPLOAD_STAGES, type ImportResult, type UploadStage } from '../app/arena';
+import { arenaUrl } from '../app/paths';
 import { MAX_UPLOAD_BYTES } from '../loader/limits';
-import type { Seat } from '../protocol/messages';
 import { BTN, CARD, LABEL } from '../ui/classes';
 import { shortHash } from '../ui/labels';
 import { presentFrame } from '../ui/present';
@@ -80,12 +80,6 @@ function onDrop(event: DragEvent) {
   dragging.value = false;
   const file = event.dataTransfer?.files?.[0];
   if (file && !busy.value) void run(file);
-}
-
-/** Put the admitted program in a seat and open the Arena page to play it. */
-function useIn(seat: Seat) {
-  const outcome = result.value?.outcome;
-  if (outcome?.ok) useInSeat(seat, outcome.sha256);
 }
 </script>
 
@@ -181,9 +175,8 @@ function useIn(seat: Seat) {
           <dt class="text-subtle">SHA-256</dt>
           <dd class="font-mono text-xs" :title="result.outcome.sha256">{{ shortHash(result.outcome.sha256) }}</dd>
         </dl>
-        <div class="mt-4 flex flex-wrap gap-2">
-          <button type="button" :class="BTN.secondary" data-testid="use-left" @click="useIn('left')">Play in left seat</button>
-          <button type="button" :class="BTN.secondary" data-testid="use-right" @click="useIn('right')">Play in right seat</button>
+        <div class="mt-4">
+          <a :href="arenaUrl()" :class="BTN.secondary" data-testid="open-arena">Open Arena</a>
         </div>
       </div>
       <figure class="flex gap-3">

@@ -1,7 +1,7 @@
 # Plan: match results, Elo ratings and a live leaderboard
 
 > Approved by the user on 2026-11-22. **Progress:** see [`HANDOFF-elo-ratings.md`](HANDOFF-elo-ratings.md).
-> Phases 1–6 are done (uncommitted); only Phase 7 (deploy, separate go-ahead) remains.
+> Phases 1–7 are done. Phase 7 deployed on 2026-11-29 (deployment `e299f8af`); the deployed working tree remained uncommitted at deploy time.
 
 ## Context
 
@@ -146,7 +146,8 @@ Node via `arena/src/loader/node-host.ts` with the same seed/budget/difficulty; r
    match the ranking, ratings and W–L–D update; text check).
 6. **Maintainer tools** + docs (README, CLAUDE.md, catalog plan status).
 7. **Deploy** (separate go-ahead): production D1/R2, Turnstile widget, secrets, migrate, seed,
-   deploy, live check incl. Workers CPU logs.
+   deploy, live check incl. Workers CPU logs. **Done 2026-11-29**: deployment `e299f8af`; live
+   pages/APIs verified, with sampled catalog/leaderboard Function CPU times of 3–8 ms.
 
 ## Verification
 `npm test`, `npm run check`, `npm run build`; `npx playwright test --project=chromium` (upload →

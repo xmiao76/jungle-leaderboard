@@ -44,7 +44,7 @@ export interface RankedProgram extends LeaderboardEntry {
 
 const SHA = /^[0-9a-f]{64}$/;
 /** The same shape the Arena loader demands of `info().githubUrl` (arena/src/loader/metadata.ts). */
-const GITHUB_URL = /^https:\/\/github\.com\/[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\/[A-Za-z0-9._-]+\/?$/;
+const GITHUB_URL = /^https:\/\/github\.com\/([A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)\/[A-Za-z0-9._-]+\/?$/;
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isCount = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0;
@@ -135,6 +135,9 @@ export const arenaHref = (sha256: string): string => `arena/?left=${sha256}`;
 
 /** A safe link target for a program's repository, or null when the stored URL is not one. */
 export const githubHref = (url: string): string | null => (GITHUB_URL.test(url) ? url : null);
+
+/** The repository owner's name from a safe GitHub repository URL, for use as its link label. */
+export const githubOwnerName = (url: string): string | null => GITHUB_URL.exec(url)?.[1] ?? null;
 
 /** Podium identity line: `Model-X`, or `Model-X · <platform>` when one is declared. */
 export const modelLine = (entry: Pick<LeaderboardEntry, 'model' | 'modelPlatform'>): string =>

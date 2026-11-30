@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { deviceEntries, forgetDeviceEntry, publicEntries, state, useInSeat } from '../app/arena';
+import { deviceEntries, forgetDeviceEntry, publicEntries, state } from '../app/arena';
 import type { CatalogEntry } from '../catalog/catalog';
 import { BTN, ORIGIN_BADGE, SECTION_TITLE } from '../ui/classes';
 import { authorshipLine, shortHash } from '../ui/labels';
@@ -35,8 +35,6 @@ const sizeKb = (e: CatalogEntry) => `${Math.max(1, Math.round(e.size / 1024))} K
               <template v-else> · also in the public catalog</template>
             </p>
             <div class="mt-3 flex flex-wrap gap-2">
-              <button type="button" :class="BTN.secondary" :data-testid="`play-left-${e.sha256.slice(0, 8)}`" @click="useInSeat('left', e.sha256)">Play in left seat</button>
-              <button type="button" :class="BTN.secondary" @click="useInSeat('right', e.sha256)">Play in right seat</button>
               <button type="button" :class="BTN.quiet" :data-testid="`remove-${e.sha256.slice(0, 8)}`" @click="forgetDeviceEntry(e.sha256)">Remove from this device</button>
             </div>
           </li>
@@ -59,10 +57,6 @@ const sizeKb = (e: CatalogEntry) => `${Math.max(1, Math.round(e.size / 1024))} K
               <template v-if="e.provenance"> · {{ e.provenance.language }}</template>
             </p>
             <p v-if="e.credits" class="mt-1 text-xs text-subtle">{{ e.credits }}</p>
-            <div class="mt-3 flex flex-wrap gap-2">
-              <button type="button" :class="BTN.secondary" @click="useInSeat('left', e.sha256)">Play in left seat</button>
-              <button type="button" :class="BTN.secondary" @click="useInSeat('right', e.sha256)">Play in right seat</button>
-            </div>
           </li>
         </ul>
       </section>
